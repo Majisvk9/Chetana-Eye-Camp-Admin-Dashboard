@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHETANA Admin Dashboard 2026</title>
+
+    <!-- UI/UX Infrastructure Dependencies -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+    <style>
+        :root {
+            --primary-teal: #0f766e;
+            --dark-teal: #115e59;
+            --accent-glow: #0d9488;
+            --light-glass-bg: rgba(255, 255, 255, 0.95);
+            --card-shadow: 0 20px 40px -15px rgba(15, 23, 42, 0.08);
+            --border-color: rgba(203, 213, 225, 0.5);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfeff 100%);
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #334155;
+            padding: 40px 20px;
+        }
+
+        .dashboard-container { max-width: 1550px; margin: 0 auto; }
+
+        .dashboard-header {
+            background: var(--light-glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.05);
+            padding: 24px 35px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .dashboard-header h2 {
+            margin: 0; font-weight: 800; font-size: 1.6rem;
+            background: linear-gradient(135deg, #115e59 0%, #064e3b 100%);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            text-transform: uppercase; letter-spacing: 0.5px;
+            display: flex; align-items: center; gap: 12px;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+            border: none; color: white; font-weight: 700;
+            padding: 10px 20px; border-radius: 12px;
+            transition: all 0.3s ease; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.2);
+        }
+
+        .refresh-btn:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(13, 148, 136, 0.3); color: white; }
+
+        /* LIVE STATS METRICS ROW */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .metric-card {
+            background: white;
+            border-radius: 20px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--card-shadow);
+            padding: 20px 25px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .metric-details h5 {
+            margin: 0;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #64748b;
+            font-weight: 700;
+        }
+
+        .metric-details .metric-number {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+            margin-top: 4px;
+        }
+
+        .metric-icon-box {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        
+        .m-total { background-color: #f0fdf4; color: #0f766e; border: 1px solid #bbf7d0; }
+        .m-done { background-color: #ecfeff; color: #0891b2; border: 1px solid #c5f6fa; }
+        .m-pending { background-color: #fff7ed; color: #ea580c; border: 1px solid #ffedd5; }
+        .m-specs { background-color: #f5f3ff; color: #7c3aed; border: 1px solid #e0e7ff; }
+
+        .search-card { background: white; border-radius: 20px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); padding: 20px; margin-bottom: 25px; }
+        .search-group { border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; background: #f8fafc; transition: all 0.25s ease; }
+        .search-group:focus-within { border-color: var(--accent-glow); box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.15); background: white; }
+        .search-group-text { background-color: transparent; color: #64748b; border: none; padding-left: 18px; padding-right: 10px; }
+        .search-control { border: none; padding: 12px 16px; font-size: 0.95rem; color: #1e293b; background-color: transparent; }
+        .search-control:focus { box-shadow: none; background-color: transparent; }
+
+        .table-card { background: white; border-radius: 24px; border: 1px solid var(--border-color); box-shadow: var(--card-shadow); overflow: hidden; }
+        .table-responsive { margin: 0; }
+        .custom-table { margin-bottom: 0; vertical-align: middle; }
+        .custom-table th { background-color: #f8fafc; color: #475569; font-weight: 700; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.8px; padding: 18px 20px; border-bottom: 2px solid #e2e8f0; }
+        .custom-table td { padding: 16px 20px; font-size: 0.95rem; color: #1e293b; border-bottom: 1px solid #f1f5f9; }
+        .custom-table tr:last-child td { border-bottom: none; }
+        .custom-table tr:hover td { background-color: #f8fafc; }
+
+        .badge-occupation { background-color: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+        .badge-specs-yes { background-color: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+        .badge-specs-no { background-color: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 4px 10px; border-radius: 8px; font-size: 0.8rem; font-weight: 600; }
+        
+        /* ACTIONS LAYOUT COMPONENT */
+        .action-flex-box { display: flex; align-items: center; gap: 8px; justify-content: flex-start; flex-wrap: nowrap; }
+        
+        .action-btn-base { font-weight: 600; padding: 6px 14px; border-radius: 10px; font-size: 0.85rem; transition: all 0.2s ease; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px; height: 33px; }
+        
+        .download-action-btn { background: white; border: 1px solid #cbd5e1; color: var(--primary-teal); }
+        .download-action-btn:hover { background: #f0fdf4; border-color: var(--accent-glow); color: var(--dark-teal); transform: scale(1.02); }
+        
+        .save-action-btn { background: linear-gradient(135deg, #10b981 0%, #059669 100%); border: none; color: white; box-shadow: 0 2px 6px rgba(16, 185, 129, 0.2); }
+        .save-action-btn:hover { transform: scale(1.02); box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3); }
+        .save-action-btn:disabled { background: #e2e8f0; color: #94a3b8; box-shadow: none; transform: none; cursor: not-allowed; }
+
+        /* INTERACTIVE OPTIONS CONTROL DROPDOWNS */
+        .clinical-select { padding: 6px 10px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; border: 1px solid #cbd5e1; background-color: #f8fafc; color: #334155; outline: none; transition: all 0.2s ease; cursor: pointer; height: 33px; }
+        .clinical-select:focus { border-color: var(--accent-glow); background-color: white; }
+        .select-checkup-yes { background-color: #dcfce7 !important; color: #15803d !important; border-color: #bbf7d0 !important; }
+        .select-checkup-no { background-color: #fee2e2 !important; color: #b91c1c !important; border-color: #fca5a5 !important; }
+        .select-suggest-yes { background-color: #e0f2fe !important; color: #0369a1 !important; border-color: #bae6fd !important; }
+        .select-suggest-no { background-color: #f1f5f9 !important; color: #475569 !important; border-color: #cbd5e1 !important; }
+
+        .empty-state { padding: 60px 20px; text-align: center; color: #64748b; }
+        .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 15px; }
+
+        /* ANIMATED TICK GRAPHIC */
+        .success-checkmark-box { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 10px; width: 100%; box-sizing: border-box; }
+        .svg-success-wrapper { width: 100px; height: 100px; position: relative; margin: 0 auto; padding: 8px; box-sizing: border-box; overflow: visible !important; }
+        .svg-success-wrapper svg { overflow: visible !important; display: block; width: 100%; height: 100%; }
+        .checkmark-circle { stroke-dasharray: 166; stroke-dashoffset: 166; stroke-width: 5.5; stroke-miterlimit: 10; stroke: #0d9488; fill: none; animation: strokeCircle 0.55s cubic-bezier(0.65, 0, 0.45, 1) forwards; }
+        .checkmark-kick { transform-origin: 50% 50%; stroke-dasharray: 48; stroke-dashoffset: 48; stroke-width: 5.5; stroke-linecap: round; stroke: #0d9488; fill: none; animation: strokeCheck 0.3s cubic-bezier(0.65, 0, 0.45, 1) 0.55s forwards, scaleCheck 0.25s ease-in-out 0.85s; }
+        @keyframes strokeCircle { 100% { stroke-dashoffset: 0; } }
+        @keyframes strokeCheck { 100% { stroke-dashoffset: 0; } }
+        @keyframes scaleCheck { 0%, 100% { transform: none; } 50% { transform: scale3d(1.08, 1.08, 1); } }
+        .loader-title-text { font-weight: 800; color: #0f172a; font-size: 1.25rem; margin-top: 22px; margin-bottom: 5px; }
+        .loader-sub-text { color: #64748b; font-size: 0.9rem; font-weight: 500; }
+
+        /* OFF-SCREEN PRINT LAYER */
+        .hidden-pdf-sandbox { position: absolute; left: -9999mm; top: -9999mm; width: 210mm; height: 297mm; overflow: hidden; }
+        #a4Prescription { width: 210mm; height: 297mm; background: #ffffff; padding: 12mm 20mm 20mm 20mm; color: #000000; display: flex; flex-direction: column; justify-content: space-between; box-sizing: border-box; position: relative; }
+        .top-pdf-date-container { display: flex; justify-content: flex-end; font-size: 0.85rem; font-weight: bold; font-family: monospace, sans-serif; margin-bottom: 5px; color: #000000; }
+        .trust-header-block { text-align: center; padding-bottom: 12px; border-bottom: 4px double #000000; margin-bottom: 15px; }
+        .trust-header-block h2 { font-size: 1.85rem; font-weight: 800; margin: 0 0 2px 0; color: #000000; }
+        .trust-header-block .trust-sub { font-size: 0.95rem; font-weight: 600; margin: 0 0 2px 0; color: #1e293b; }
+        .trust-header-block .trust-reg { font-size: 0.85rem; font-weight: bold; font-family: monospace, sans-serif; color: #334155; }
+        .doctor-selector-grid { display: flex; justify-content: flex-start; gap: 40px; margin-bottom: 20px; padding: 8px 16px; border: 2px solid #000000; background-color: #fafafa; }
+        .doc-check-item { display: flex; align-items: center; font-size: 1rem; font-weight: bold; color: #000000; }
+        .doc-check-box { width: 18px; height: 18px; border: 2px solid #000000; margin-right: 10px; display: inline-block; background: #ffffff; }
+        .patient-print-table { width: 100%; border-collapse: collapse; border: 2px solid #000000; margin-bottom: 15px; }
+        .patient-print-table td { padding: 10px 14px; border-right: 2px solid #000000; font-size: 0.95rem; color: #000000 !important; vertical-align: middle; }
+        .patient-print-table td:last-child { border-right: none; }
+        .patient-text-content { font-weight: 800; text-transform: uppercase; color: #000000 !important; display: inline-block; margin-left: 5px; }
+        .blank-clinical-space { flex: 1 1 auto; border: 2px dashed #94a3b8; margin: 20px 0; border-radius: 14px; position: relative; padding: 20px; background: #f8fafc; }
+        .blank-clinical-space::before { content: "Rx / Treatment & Advice Notes"; font-size: 1.1rem; font-weight: 700; color: #94a3b8; position: absolute; top: 20px; left: 20px; }
+        .signature-row { display: flex; justify-content: space-between; padding-top: 55px; }
+        .sig-box { text-align: center; width: 28%; font-size: 0.85rem; }
+        .sig-line { border-top: 1.5px solid #000000; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+
+<div class="dashboard-container">
+    <!-- Header -->
+    <div class="dashboard-header">
+        <h2><i class="fa-solid fa-chart-line"></i> Chetana Eye Checking Camp Registration Dashboard (2026)</h2>
+        <button id="refreshDataBtn" class="btn refresh-btn">
+            <i class="fa-solid fa-rotate me-2"></i> Sync Database
+        </button>
+    </div>
+
+    <!-- Live Performance Metrics Grid Counters -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-details">
+                <h5>Total Patients</h5>
+                <div class="metric-number" id="totalPatientCounter">0</div>
+            </div>
+            <div class="metric-icon-box m-total">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-details">
+                <h5>Checkup Done</h5>
+                <div class="metric-number" id="checkedDoneCounter">0</div>
+            </div>
+            <div class="metric-icon-box m-done">
+                <i class="fa-solid fa-user-check"></i>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-details">
+                <h5>Pending Checkup</h5>
+                <div class="metric-number" id="pendingCounter">0</div>
+            </div>
+            <div class="metric-icon-box m-pending">
+                <i class="fa-solid fa-user-clock"></i>
+            </div>
+        </div>
+        <div class="metric-card">
+            <div class="metric-details">
+                <h5>Specs Suggested</h5>
+                <div class="metric-number" id="specsSuggestedCounter">0</div>
+            </div>
+            <div class="metric-icon-box m-specs">
+                <i class="fa-solid fa-glasses"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Section -->
+    <div class="search-card">
+        <div class="input-group search-group">
+            <span class="input-group-text search-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="adminSearchInput" class="form-control search-control" placeholder="Search by name, village, or occupation details...">
+        </div>
+    </div>
+
+    <!-- Database Grid -->
+    <div class="table-card">
+        <div class="table-responsive">
+            <table class="table custom-table">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Gender/Age</th>
+                        <th>Contact No</th>
+                        <th>Village / Area Location</th>
+                        <th>Family Occupation</th>
+                        <th>Prev Specs</th>
+                        <th class="text-start" style="min-width: 440px;">Actions & Clinical Management</th>
+                    </tr>
+                </thead>
+                <tbody id="databaseTableBody">
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <div class="spinner-border text-teal opacity-50 mb-2" style="color: #0d9488;" role="status"></div>
+                            <div>Connecting with cloud data arrays...</div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- OFF-SCREEN PRINT COMPONENT -->
+<div class="hidden-pdf-sandbox">
+    <div id="a4Prescription">
+        <div>
+            <div class="top-pdf-date-container"><span>Date: <span id="topPdfDate">--/--/----</span></span></div>
+            <div class="trust-header-block">
+                <h2>CHETANA CHARITABLE TRUST</h2>
+                <div class="trust-sub">Purba Radhanagar, Khanakul, Hooghly</div>
+                <div class="trust-reg">Govt. Regd. No. : IV- 061500014 / 2022</div>
+            </div>
+            <div class="doctor-selector-grid">
+                <div class="doc-check-item"><span class="doc-check-box"></span><span>Dr. Subrata Kumar Bera(D.Opt, B.Opt)</span></div>
+                <div class="doc-check-item"><span class="doc-check-box"></span><span>Dr. Kuntal Raut(D.Opt, B.Opt, D.O.S)</span></div>
+            </div>
+        </div>
+        <table class="patient-print-table">
+            <tr>
+                <td style="width: 55%;"><b>Name:</b> <span id="pName" class="patient-text-content">-</span></td>
+                <td style="width: 45%;"><b>Gender/Age:</b> <span id="pGenderAge" class="patient-text-content">- / -</span></td>
+            </tr>
+        </table>
+        <div class="blank-clinical-space"></div>
+        <div>
+            <div style="font-size: 0.85rem; border-top: 2px dashed #000000; padding-top: 12px; font-style: italic; color: #475569; margin-bottom: 10px;">
+                <i class="fa-circle-check fa-solid text-success me-1"></i> Eye Check Up & Spectacles Distribution- 2026.Organized by- Chetana Charitable Trust.
+            </div>
+            <div class="signature-row">
+                <div class="sig-box"><div class="sig-line"></div><b>Beneficiary Signature</b></div>
+                <div class="sig-box"><div class="sig-line"></div><b>Camp Coordinator</b></div>
+                <div class="sig-box"><div class="sig-line"></div><b style="color: #0f766e;"><i class="fa-solid fa-user-md me-1"></i> Doctor Signature</b></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzeFdkSTH1OzCaaYJqbaX-7g_s8nCKNB857sEI6PTGlf40ZU6vJwXthJHpfhQPqAFMb/exec";
+    
+    let cacheMemoryRecords = [];
+
+    document.addEventListener("DOMContentLoaded", () => {
+        pullDatabaseData();
+        document.getElementById("refreshDataBtn").addEventListener("click", pullDatabaseData);
+        document.getElementById("adminSearchInput").addEventListener("input", runFilteringEngine);
+    });
+
+    function pullDatabaseData() {
+        const tableBody = document.getElementById("databaseTableBody");
+        tableBody.innerHTML = `
+            <tr>
+                <td colspan="7" class="text-center py-5">
+                    <div class="spinner-border text-success mb-2" style="color: #0d9488 !important;" role="status"></div>
+                    <div class="text-muted font-monospace">Fetching system records dynamically...</div>
+                </td>
+            </tr>
+        `;
+        resetCounterDisplaysToZero();
+
+        const targetUrl = SCRIPT_URL + "?_cb=" + new Date().getTime();
+
+        fetch(targetUrl, { method: "GET" })
+        .then(response => {
+            if (!response.ok) throw new Error("Connection failed parameters.");
+            return response.json();
+        })
+        .then(data => {
+            if (data && data.status === "error") throw new Error(data.message);
+            
+            if (data && data.length > 0) {
+                cacheMemoryRecords = data.map((item, idx) => {
+                    const rowNum = item.rowNumber || (idx + 2); 
+                    const cDone = item.checkupDone || "No";
+                    const sSugg = item.specsSuggested || "No";
+                    return {
+                        ...item,
+                        internalId: idx,
+                        rowNumber: rowNum,
+                        checkupDone: cDone,
+                        specsSuggested: sSugg,
+                        initialCheckupDone: cDone,  
+                        initialSpecsSuggested: sSugg 
+                    };
+                });
+                calculateMetricsCounters(cacheMemoryRecords);
+                renderDataViewGrid(cacheMemoryRecords);
+            } else {
+                renderEmptyPanelState("No registrations logged inside the database sheet rows yet.");
+            }
+        })
+        .catch(error => {
+            console.error("Fetch tracking error:", error);
+            renderEmptyPanelState("Data connection error. Make sure your Apps Script has been re-deployed with proper structural permissions.");
+        });
+    }
+
+    function calculateMetricsCounters(records) {
+        let total = records.length;
+        let checkedDone = 0;
+        let pending = 0;
+        let specsSuggested = 0;
+
+        records.forEach(r => {
+            if (r.checkupDone === "Yes") {
+                checkedDone++;
+            } else {
+                pending++;
+            }
+            if (r.specsSuggested === "Yes") {
+                specsSuggested++;
+            }
+        });
+
+        document.getElementById("totalPatientCounter").textContent = total;
+        document.getElementById("checkedDoneCounter").textContent = checkedDone;
+        document.getElementById("pendingCounter").textContent = pending;
+        document.getElementById("specsSuggestedCounter").textContent = specsSuggested;
+    }
+
+    function resetCounterDisplaysToZero() {
+        document.getElementById("totalPatientCounter").textContent = "0";
+        document.getElementById("checkedDoneCounter").textContent = "0";
+        document.getElementById("pendingCounter").textContent = "0";
+        document.getElementById("specsSuggestedCounter").textContent = "0";
+    }
+
+    function renderDataViewGrid(records) {
+        const tableBody = document.getElementById("databaseTableBody");
+        tableBody.innerHTML = "";
+
+        records.forEach((patient) => {
+            const tr = document.createElement("tr");
+            
+            const name = patient.Name || "Unknown";
+            const gender = patient.Gender || "-";
+            const age = patient.Age ? patient.Age + " Yrs" : "-";
+            const phone = patient.ContactNo || "-";
+            const location = (patient.Village || "") + (patient.AreaLocation ? `, ${patient.AreaLocation}` : "") || "-";
+            const occupation = patient.FamilyOccupation || "Not Stated";
+            const prevSpecs = patient.ReceivedSpectaclesPreviousYear || "No";
+
+            const specsBadgeClass = String(prevSpecs).toLowerCase() === 'yes' ? 'badge-specs-yes' : 'badge-specs-no';
+            
+            const checkupStyle = patient.checkupDone === "Yes" ? "select-checkup-yes" : "select-checkup-no";
+            const suggestStyle = patient.specsSuggested === "Yes" ? "select-suggest-yes" : "select-suggest-no";
+
+            const processingHasChanges = (patient.checkupDone !== patient.initialCheckupDone) || 
+                                         (patient.specsSuggested !== patient.initialSpecsSuggested);
+
+            tr.innerHTML = `
+                <td class="fw-bold text-dark">${name}</td>
+                <td>${gender} / ${age}</td>
+                <td>${phone}</td>
+                <td>${location}</td>
+                <td><span class="badge-occupation">${occupation}</span></td>
+                <td><span class="${specsBadgeClass}">${prevSpecs}</span></td>
+                <td>
+                    <div class="action-flex-box">
+                        <button class="action-btn-base download-action-btn" onclick="triggerAdminPdfGeneration('${btoa(encodeURIComponent(JSON.stringify(patient)))}')">
+                            <i class="fa-solid fa-file-pdf"></i> Print Rx
+                        </button>
+                        
+                        <select class="clinical-select ${checkupStyle}" onchange="updateLocalCacheState(${patient.internalId}, 'checkupDone', this.value)">
+                            <option value="No" ${patient.checkupDone === 'No' ? 'selected' : ''}>Checkup: No</option>
+                            <option value="Yes" ${patient.checkupDone === 'Yes' ? 'selected' : ''}>Checkup: Yes</option>
+                        </select>
+
+                        <select class="clinical-select ${suggestStyle}" onchange="updateLocalCacheState(${patient.internalId}, 'specsSuggested', this.value)">
+                            <option value="No" ${patient.specsSuggested === 'No' ? 'selected' : ''}>Specs: No</option>
+                            <option value="Yes" ${patient.specsSuggested === 'Yes' ? 'selected' : ''}>Specs: Yes</option>
+                        </select>
+
+                        <button class="action-btn-base save-action-btn" ${!processingHasChanges ? 'disabled' : ''} onclick="saveRowClinicalDataToServer(${patient.internalId})">
+                            <i class="fa-solid fa-floppy-disk"></i> Save
+                        </button>
+                    </div>
+                </td>
+            `;
+            tableBody.appendChild(tr);
+        });
+    }
+
+    function updateLocalCacheState(internalId, field, value) {
+        const recordIndex = cacheMemoryRecords.findIndex(item => item.internalId === internalId);
+        if (recordIndex !== -1) {
+            cacheMemoryRecords[recordIndex][field] = value;
+            
+            // Re-render matching filtered view structures cleanly while retaining scroll view position indexes
+            const query = document.getElementById("adminSearchInput").value.toLowerCase().trim();
+            if (query) {
+                const filtered = cacheMemoryRecords.filter(item => {
+                    return (item.Name && item.Name.toLowerCase().includes(query)) ||
+                           (item.Village && item.Village.toLowerCase().includes(query)) ||
+                           (item.AreaLocation && item.AreaLocation.toLowerCase().includes(query)) ||
+                           (item.FamilyOccupation && item.FamilyOccupation.toLowerCase().includes(query)) ||
+                           (item.ContactNo && item.ContactNo.toLowerCase().includes(query));
+                });
+                renderDataViewGrid(filtered);
+            } else {
+                renderDataViewGrid(cacheMemoryRecords);
+            }
+        }
+    }
+
+    function saveRowClinicalDataToServer(internalId) {
+        const patient = cacheMemoryRecords.find(item => item.internalId === internalId);
+        if (!patient) return;
+
+        Swal.fire({
+            title: 'Saving Records...',
+            html: `Updating clinical fields for <b>${patient.Name}</b> into cloud rows...`,
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        const saveParamUrl = `${SCRIPT_URL}?action=updateClinical&rowNumber=${patient.rowNumber}&checkupDone=${encodeURIComponent(patient.checkupDone)}&specsSuggested=${encodeURIComponent(patient.specsSuggested)}`;
+
+        fetch(saveParamUrl, { method: "POST" })
+        .then(res => res.json())
+        .then(result => {
+            if (result.status === "success") {
+                patient.initialCheckupDone = patient.checkupDone;
+                patient.initialSpecsSuggested = patient.specsSuggested;
+
+                // Instantly recalculate main dashboard score counters dynamically
+                calculateMetricsCounters(cacheMemoryRecords);
+
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Database Updated',
+                    text: 'Clinical statuses committed successfully.',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                
+                const currentSearchText = document.getElementById("adminSearchInput").value.toLowerCase().trim();
+                if (currentSearchText) {
+                    runFilteringEngine();
+                } else {
+                    renderDataViewGrid(cacheMemoryRecords);
+                }
+            } else {
+                throw new Error(result.message || "Failed execution loop parameters.");
+            }
+        })
+        .catch(err => {
+            console.error("Write error:", err);
+            Swal.fire({
+                icon: 'error',
+                title: 'Write Execution Failure',
+                text: 'Check if action hooks exist inside the Google Apps Script deployment array code block.'
+            });
+        });
+    }
+
+    function runFilteringEngine() {
+        const query = document.getElementById("adminSearchInput").value.toLowerCase().trim();
+        if(!query) {
+            renderDataViewGrid(cacheMemoryRecords);
+            return;
+        }
+
+        const filtered = cacheMemoryRecords.filter(item => {
+            return (item.Name && item.Name.toLowerCase().includes(query)) ||
+                   (item.Village && item.Village.toLowerCase().includes(query)) ||
+                   (item.AreaLocation && item.AreaLocation.toLowerCase().includes(query)) ||
+                   (item.FamilyOccupation && item.FamilyOccupation.toLowerCase().includes(query)) ||
+                   (item.ContactNo && item.ContactNo.toLowerCase().includes(query));
+        });
+
+        if(filtered.length > 0) {
+            renderDataViewGrid(filtered);
+        } else {
+            document.getElementById("databaseTableBody").innerHTML = `
+                <tr><td colspan="7" class="text-center py-4 text-muted">No records match your search query filters.</td></tr>
+            `;
+        }
+    }
+
+    function renderEmptyPanelState(message) {
+        resetCounterDisplaysToZero();
+        document.getElementById("databaseTableBody").innerHTML = `
+            <tr>
+                <td colspan="7">
+                    <div class="empty-state">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <h5>Dashboard Grid Empty</h5>
+                        <p class="text-muted small px-3">${message}</p>
+                    </div>
+                </td>
+            </tr>
+        `;
+    }
+
+    function triggerAdminPdfGeneration(encodedRecordString) {
+        const patientData = JSON.parse(decodeURIComponent(atob(encodedRecordString)));
+
+        document.getElementById("pName").textContent = (patientData.Name || "").toUpperCase();
+        document.getElementById("pGenderAge").textContent = `${patientData.Gender || "-"} / ${patientData.Age ? patientData.Age + " YRS" : "-"}`;
+        
+        const d = new Date();
+        const day = String(d.getDate()).padStart(2, '0');
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        document.getElementById("topPdfDate").textContent = `${day}/${month}/${d.getFullYear()}`;
+
+        Swal.fire({
+            title: 'Compiling Document',
+            html: 'Structuring medical template layouts...',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        const targetDOM = document.getElementById("a4Prescription");
+        const docName = 'Rx_' + (patientData.Name || 'Patient').replace(/\s+/g, '_') + '.pdf';
+
+        const compileOptions = {
+            margin: 0,
+            filename: docName,
+            image: { type: 'jpeg', quality: 1.0 },
+            html2canvas: { scale: 2.5, useCORS: true, logging: false },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        };
+
+        html2pdf().set(compileOptions).from(targetDOM).toPdf().get('pdf').then(function (pdf) {
+            const totalPages = pdf.internal.getNumberOfPages();
+            if (totalPages > 1) { for (let i = totalPages; i > 1; i--) { pdf.deletePage(i); } }
+        }).save().then(() => {
+            Swal.fire({
+                html: `
+                    <div class="success-checkmark-box">
+                        <div class="svg-success-wrapper">
+                            <svg viewBox="0 0 52 52">
+                                <circle class="checkmark-circle" cx="26" cy="26" r="25"/>
+                                <path class="checkmark-kick" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
+                            </svg>
+                        </div>
+                        <div class="loader-title-text">Download Complete</div>
+                        <div class="loader-sub-text">Prescription PDF processed cleanly.</div>
+                    </div>
+                `,
+                showConfirmButton: false,
+                background: '#ffffff',
+                timer: 2000,
+                customClass: { popup: 'border-0 rounded-4 shadow-lg' }
+            });
+        });
+    }
+</script>
+
+</body>
+</html>
